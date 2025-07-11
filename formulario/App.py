@@ -29,8 +29,9 @@ console_handler = logging.StreamHandler()
 console_handler.setLevel(logging.INFO)
 logging.getLogger().addHandler(console_handler)
 
-# Conexión a la base de datos MongoDB
-client = MongoClient('mongodb+srv://71524428:RZ1nwfbZvm8vLBgo@cluster0.d3ag9l2.mongodb.net/')
+# Usar variable de entorno segura
+MONGO_URI = os.environ.get("MONGO_URI")
+client = MongoClient(MONGO_URI)
 
 db = client['Coop']
 coleccion = db['datos_ingresados']

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Número</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            min-height: 100vh; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0; 
+        }
+        .container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            max-width: 800px; 
+            width: 90%; 
+            overflow: auto; 
+        }
+        h2, h3 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px; 
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            transition: background-color 0.3s;
+            color: white; 
+            cursor: pointer; 
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+        .resultados-container {
+            margin-top: 20px; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="mt-5">Buscar Número</h2>
+        <form method="POST" action="{{ url_for('buscar_numero') }}" class="mb-4">
+            <!-- Menú desplegable para seleccionar el tipo de búsqueda -->
+            <select id="tipo_busqueda" name="tipo_busqueda" onchange="mostrarCampoBusqueda()" class="form-select mb-3">
+                <option value="" disabled selected>Selecciona tipo de búsqueda</option>
+                <option value="id_user">ID de Usuario</option>
+                <option value="dni">DNI</option>
+                <option value="nombre_completo">Nombre y Apellido</option>
+            </select>
+
+            <!-- Campos de entrada que se muestran según la selección -->
+            <input type="text" id="campo_busqueda" name="valor_busqueda" placeholder="Ingresa el valor de búsqueda" class="form-control mb-3" style="display: none;">
+            <input type="text" id="dni_input" name="dni" placeholder="Ingresa el DNI" class="form-control mb-3" style="display: none;">
+
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+
+        <!-- Mostrar mensaje de error si no se encuentran resultados -->
+        {% if error %}
+            <div class="alert alert-danger mt-3">{{ error }}</div>
+        {% elif resultados %}
+        <div class="resultados-container">
+            <ul class="list-group">
+                {% for resultado in resultados %}
+                    <li class="list-group-item">
+                        <div class="fw-bold">ID: {{ resultado.id_user }}</div>
+                        <div>Nombre: {{ resultado.nombre }}</div>
+                        <div>Apellido: {{ resultado.apellido }}</div>
+                        <div>DNI: {{ resultado.dni }}</div>
+                        <div>Celular:{{resultado.celular}}</div>
+                        
+                        <!-- Mostrar todos los teléfonos registrados, incluyendo datos_ingresados -->
+                        <div>Teléfonos Registrados:</div>
+                        <ul>
+                            {% for telefono in resultado.telefonos %}
+                                <li>Tipo: {{ telefono.tipo }} - Número: {{ telefono.telefono }}</li>
+                            {% endfor %}
+                        </ul>
+                        
+                        <a href="{{ url_for('registrar_llamadas') }}?id={{ resultado.id_user }}&nombre={{ resultado.nombre }}&apellido={{ resultado.apellido }}&dni={{ resultado.dni }}&telefono={{ resultado.telefonos[0].telefono if resultado.telefonos else '' }}&celular={{ resultado.celular }}" class="btn btn-primary mt-2">
+                            Registrar Llamada
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        
+        {% endif %}
+
+        <!-- Enlace para regresar al dashboard -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('dashboard', nickname=session.get('nickname')) }}" class="text-success text-decoration-none">Atrás</a>
+        </div>
+    </div>
+
+    <!-- Scripts necesarios para el funcionamiento de la selección de búsqueda -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function mostrarCampoBusqueda() {
+            const tipoBusqueda = document.getElementById('tipo_busqueda').value;
+            const campoBusqueda = document.getElementById('campo_busqueda');
+            const dniInput = document.getElementById('dni_input');
+
+            // Ocultar ambos campos antes de mostrar el seleccionado
+            campoBusqueda.style.display = 'none';
+            dniInput.style.display = 'none';
+
+            // Mostrar campo correspondiente según el tipo de búsqueda
+            if (tipoBusqueda === 'id_user') {
+                campoBusqueda.placeholder = 'Ingresa el ID de Usuario';
+                campoBusqueda.style.display = 'block';
+            } else if (tipoBusqueda === 'dni') {
+                dniInput.style.display = 'block';
+            } else if (tipoBusqueda === 'nombre_completo') {
+                campoBusqueda.placeholder = 'Ingresa Nombre y Apellido';
+                campoBusqueda.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+
+
+</html>

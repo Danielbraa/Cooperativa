@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Llamadas del Día</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Roboto', sans-serif; /* Agregar una fuente para un mejor diseño */
+        }
+    
+        .container {
+            margin-top: 50px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            max-width: 90%; /* Asegurar que el contenedor no exceda el 90% del ancho de la pantalla */
+            width: 800px; /* Mantener un ancho fijo */
+            overflow-x: auto; /* Hacer que el contenedor sea desplazable en pantallas pequeñas */
+        }
+    
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #007bff;
+            font-size: 2rem; /* Usar unidades relativas para un mejor escalado */
+        }
+    
+        .table {
+            margin-top: 20px;
+            width: 100%; /* Asegurar que la tabla ocupe todo el ancho del contenedor */
+        }
+    
+        .table thead th {
+            background-color: #007bff;
+            color: white;
+        }
+    
+        .table tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+    
+        .btn-regresar {
+            display: block;
+            margin: 20px auto;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+    
+        .btn-regresar:hover {
+            background-color: #218838;
+        }
+    
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    
+        /* Media Queries para pantallas pequeñas */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px; /* Reducir el padding en móviles */
+            }
+    
+            h1 {
+                font-size: 1.5rem; /* Tamaño de fuente más pequeño en móviles */
+            }
+    
+            .btn-regresar {
+                padding: 8px 10px; /* Ajustar el padding de los botones en móviles */
+            }
+        }
+    </style>    
+</head>
+<body>
+    <div class="container">
+        <h1>Historial de Llamadas del Día</h1>
+        
+        <!-- Formulario de búsqueda -->
+        <form id="buscar-llamadas-form">
+            <div class="search-container">
+                <input type="text" id="usuario-id" name="usuario_id" placeholder="Buscar por ID de Socio" required>
+                <button type="submit" class="btn btn-primary">Buscar Llamadas</button>
+            </div>
+        </form>
+        
+        <!-- Tabla para mostrar resultados -->
+        <table class="table table-bordered table-striped" id="llamadas-table">
+            <thead>
+                <tr>
+                    <th>ID de Usuario</th>
+                    <th>Día</th>
+                    <th>Hora</th>
+                    <th>Número</th>
+                    <th>Contesto</th>
+                    <th>Comentario</th>
+                    <th>Compromiso</th>
+                </tr>
+            </thead>
+            <tbody id="llamadas-body">
+                <!-- Este bloque muestra el historial inicial -->
+                {% for llamada in llamadas %}
+                <tr>
+                    <td>{{ llamada.usuario_id }}</td>
+                    <td>{{ llamada.dia }}</td>
+                    <td>{{ llamada.hora }}</td>
+                    <td>{{ llamada.numero }}</td>
+                    <td>{{ llamada.contesto }}</td>
+                    <td>{{ llamada.comentario }}</td>
+                    <td>{{ llamada.compromiso }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a href="{{ url_for('dashboard', nickname=session.get('nickname')) }}" style="color: #5cb85c; text-decoration: none;">Acciones</a>
+        <a href="/buscar_numero" class="btn-atras">Buscar Número</a>
+    </div>
+
+    <script>
+        // Capturar el evento submit del formulario para buscar llamadas
+        document.getElementById('buscar-llamadas-form').addEventListener('submit', function(event) {
+            event.preventDefault();  // Prevenir el comportamiento por defecto del formulario
+    
+            const searchValue = document.getElementById('usuario-id').value.trim();
+    
+            // Validar que el ID de usuario no esté vacío
+            if (!searchValue) {
+                alert('Por favor, ingresa un ID de usuario válido.');
+                return;
+            }
+    
+            // Hacer la solicitud a la API
+            fetch(`/api/llamadas/buscar?usuario_id=${searchValue}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error en la solicitud: ' + response.statusText);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Datos recibidos:", data);  // Verificar en la consola los datos recibidos
+    
+                    const tbody = document.getElementById('llamadas-body');
+                    tbody.innerHTML = ''; // Limpiar la tabla antes de agregar nuevos resultados
+    
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No se encontraron llamadas para el ID ingresado.</td></tr>';
+                        return;
+                    }
+    
+                    data.forEach(llamada => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${llamada.usuario_id}</td>
+                            <td>${llamada.dia || 'N/A'}</td>
+                            <td>${llamada.hora || 'N/A'}</td>
+                            <td>${llamada.numero || 'N/A'}</td>
+                            <td>${llamada.contesto !== undefined ? (llamada.contesto ? 'Sí' : 'No') : 'N/A'}</td>
+                            <td>${llamada.comentario || 'N/A'}</td>
+                            <td>${llamada.compromiso || 'N/A'}</td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error al cargar los datos: ' + error.message);
+                });
+        });
+    </script>
+</body>
+
+
+
+</html>

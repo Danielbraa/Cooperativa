@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Búsqueda de Usuarios</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        select,
+        input[type="text"],
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-regresar {
+            display: inline-block;
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #00b351;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-regresar:hover {
+            background-color: #00903b;
+        }
+
+        .resultados-container {
+            margin-top: 2rem;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            margin: 10px 0;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.3s ease;
+        }
+
+        li:hover {
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .resultado-header {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        .resultado-info {
+            margin: 10px 0;
+            color: #666;
+        }
+
+        .cuadro-informacion {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+
+        .informacion-container {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .cuadros-informacion {
+            flex: 0 0 60%;
+            margin-bottom: 20px;
+        }
+
+        .tabla-analista {
+            flex: 0 0 35%;
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th,
+        .table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .informacion-container {
+                flex-direction: column;
+            }
+
+            .cuadros-informacion,
+            .tabla-analista {
+                flex: 0 0 100%;
+                margin-left: 0;
+            }
+
+            button,
+            .btn-regresar {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Búsqueda de Usuarios</h1>
+        <form action="{{ url_for('buscar_usuario') }}" method="POST" enctype="multipart/form-data">
+            <select id="tipo_busqueda" name="tipo_busqueda" onchange="mostrarCampoBusqueda()">
+                <option value="" disabled selected>Selecciona tipo de búsqueda</option>
+                <option value="id_user">ID de Usuario</option>
+                <option value="dni">DNI</option>
+                <option value="nombre_completo">Nombre y Apellido</option>
+            </select>
+
+            <input type="text" id="campo_busqueda" name="valor_busqueda" placeholder="Ingresa el valor de búsqueda" style="display: none;">
+            <input type="text" id="dni_input" name="dni" placeholder="Ingresa el DNI" style="display: none;">
+
+            <button type="submit">Buscar</button>
+            <a href="{{ url_for('dashboard', nickname=session.get('nickname')) }}" class="btn-regresar">Atrás</a>
+        </form>
+
+        {% if resultados %}
+        <div class="resultados-container">
+            <h2>Resultados de Búsqueda</h2>
+            <ul>
+                {% for resultado in resultados %}
+                <li>
+                    <div class="resultado-header">
+                        ID: {{ resultado.id_user }} 
+                        Nombre: {{ resultado.nombre }} 
+                        Apellido: {{ resultado.apellido }}
+                    </div>
+                    <div class="resultado-info">
+                        DNI: {{ resultado.dni }}<br>
+                        
+                        
+                        <a href="{{ url_for('ver_informacion', id_user=resultado.id_user) }}">Ver Información</a><br>
+
+                        {% if resultado.datos_ingresados %}
+                        <div class="informacion-agregada">
+                            
+                        </div>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+        <div class="alert alert-info">No se encontraron resultados.</div>
+        {% endif %}
+
+    </div>
+
+    <script>
+        function mostrarCampoBusqueda() {
+            const tipoBusqueda = document.getElementById('tipo_busqueda').value;
+            const campoBusqueda = document.getElementById('campo_busqueda');
+            const dniInput = document.getElementById('dni_input');
+
+            campoBusqueda.style.display = 'none';
+            dniInput.style.display = 'none';
+
+            if (tipoBusqueda === 'id_user') {
+                campoBusqueda.placeholder = 'Ingresa el ID de Usuario';
+                campoBusqueda.style.display = 'block';
+            } else if (tipoBusqueda === 'dni') {
+                dniInput.style.display = 'block';
+            } else if (tipoBusqueda === 'nombre_completo') {
+                campoBusqueda.placeholder = 'Ingresa Nombre y Apellido';
+                campoBusqueda.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+
+
+</html>

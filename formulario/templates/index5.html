@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información del Usuario</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .container {
+            max-width: 800px;
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            width: 90%;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .edit-button {
+            margin: 20px 0;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        .edit-button:hover {
+            background-color: #0056b3;
+        }
+        .edit-form {
+            display: none;
+            border: 1px solid #007bff;
+            border-radius: 10px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            margin-top: 20px;
+        }
+        .document-thumbnail {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .document-thumbnail a {
+            margin: 5px;
+            text-decoration: none;
+            color: #007bff;
+        }
+        .document-thumbnail img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .edit-button {
+                padding: 15px;
+            }
+        }
+    </style>
+    <script>
+        // Función para alternar la visibilidad de los campos de edición
+function toggleEditFields(id) {
+    const fields = document.getElementById('edit-form-' + id);
+    fields.style.display = fields.style.display === 'none' ? 'block' : 'none';
+}
+
+// Función para actualizar los datos en el servidor
+function updateData(event, id) {
+    event.preventDefault(); // Evita que la página se recargue
+
+    const form = event.target; // Obtenemos el formulario que se está enviando
+
+    // Recolecta todos los datos del formulario
+    const formData = new FormData(form);
+
+    // Log para ver los datos enviados
+    console.log('Datos a enviar:', Array.from(formData.entries()));
+
+    // Realizamos la solicitud al servidor para guardar los cambios
+    fetch(form.action, {
+        method: 'POST',
+        body: formData,
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Ocultar el formulario de edición
+            const fields = document.getElementById('edit-form-' + id);
+            fields.style.display = 'none';
+
+            // Actualizar los valores en la tabla sin recargar la página
+            updateTableCells(formData, id);
+
+            // Mostrar mensaje de éxito
+            alert('Datos actualizados correctamente');
+        } else {
+            console.error('Error al actualizar:', data.message);
+            alert('Hubo un error al actualizar los datos');
+        }
+    })
+    .catch(error => {
+        console.error('Error en la solicitud:', error);
+        alert('Hubo un error en la solicitud, inténtalo de nuevo.');
+    });
+}
+
+// Función para actualizar las celdas de la tabla con los nuevos valores
+function updateTableCells(formData, id) {
+    // Array de los campos que se actualizarán
+    const fieldsToUpdate = ['comentarios', 'direccion', 'nombrePropietarioDireccion', 'telefono', 'nombrePropietarioTelefono', 'maps_url'];
+
+    // Recorremos los campos y actualizamos las celdas correspondientes
+    fieldsToUpdate.forEach(field => {
+        const cell = document.querySelector(`tr[data-id="${id}"] .${field}`);
+        if (cell) {
+            const newValue = formData.get(field);
+
+            if (newValue !== null) {
+                // Si el campo es una URL de Google Maps, crear un enlace
+                if (field === 'maps_url') {
+                    cell.innerHTML = newValue ? `<a href="${newValue}" target="_blank">${newValue}</a>` : 'No hay URL de Google Maps disponible';
+                } else {
+                    // Para otros campos, actualizar el valor directamente
+                    cell.innerText = newValue;
+                }
+            }
+        }
+    });
+}
+
+    </script>
+    
+    
+    
+    
+    
+    </head>
+    <body>
+        <div class="container mt-5">
+            <h1>Información de Usuario</h1>
+            <!-- Tabla de Información del Usuario -->
+            <table class="table table-striped">
+                <tbody>
+                    <tr><th>ID</th><td>{{ usuario.id_user }}</td></tr>
+                    <tr><th>Nombre</th><td>{{ usuario.nombre }}</td></tr>
+                    <tr><th>Apellido</th><td>{{ usuario.apellido }}</td></tr>
+                    <tr><th>DNI</th><td>{{ usuario.dni }}</td></tr>
+                    <tr><th>Dirección</th><td>{{ usuario.direccion or 'No disponible' }}</td></tr>
+                    <tr>
+                        <th>Teléfono</th>
+                        <td>
+                            {% if usuario.telefonos %}
+                                {% for telefono in usuario.telefonos %}
+                                    <div>{{ telefono.tipo }}: {{ telefono.telefono }}</div>
+                                {% endfor %}
+                            {% else %}
+                                No disponible
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr><th>Celular</th><td>{{ usuario.celular }}</td></tr>
+                    <tr><th>Comentarios</th><td>{{ usuario.comentarios or 'No disponible' }}</td></tr>
+                    <tr><th>Ubicación en Google Maps</th><td><a href="{{ usuario.maps_url }}" target="_blank">{{ usuario.maps_url }}</a></td></tr>
+                </tbody>
+            </table>
+            
+            <!-- Botones de Navegación -->
+            <div class="footer">
+                <a href="{{ url_for('agregar_informacion', id_user=usuario.id_user) }}" class="btn btn-success">Agregar Información</a>
+                <a href="{{ url_for('modificar_usuario', id_user=usuario.id_user) }}" class="btn btn-primary">Modificar Usuario</a>
+                <a href="{{ url_for('buscar_usuario', nombre=usuario.nombre, dni=usuario.dni, id_user=usuario.id_user) }}" class="btn btn-secondary">Volver</a>
+            </div>
+    
+            <!-- Información Agregada -->
+            <div class="informacion-agregada mt-4">
+                <h3>Información Agregada</h3>
+                {% for dato in usuario.datos_ingresados %}
+                <div class="mb-4">
+                    <table class="table table-bordered">
+                        <tbody>
+                            {% if dato.comentarios %}
+                            <tr data-id="{{ dato.id }}"><th>Comentarios</th><td class="comentarios">{{ dato.comentarios }}</td></tr>
+                            {% endif %}
+                        
+                            {% if dato.direccion %}
+                            <tr><th>Dirección</th><td class="direccion">{{ dato.direccion }}</td></tr>
+                            {% endif %}
+                        
+                            {% if dato.nombrePropietarioDireccion %}
+                            <tr><th>¿De quién es la dirección?</th><td class="nombrePropietarioDireccion">{{ dato.nombrePropietarioDireccion }}</td></tr>
+                            {% endif %}
+                        
+                            {% if dato.telefono %}
+                            <tr><th>Teléfono</th><td class="telefono">{{ dato.telefono }}</td></tr>
+                            {% endif %}
+                        
+                            {% if dato.nombrePropietarioTelefono %}
+                            <tr><th>¿De quién es el celular?</th><td class="nombrePropietarioTelefono">{{ dato.nombrePropietarioTelefono }}</td></tr>
+                            {% endif %}
+                        
+                            {% if dato.maps_url %}
+                            <tr><th>Ubicación en Google Maps</th><td class="maps_url"><a href="{{ dato.maps_url }}" target="_blank">{{ dato.maps_url }}</a></td></tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                    
+                    <button class="edit-button btn btn-primary" onclick="toggleEditFields('{{ dato.id }}')">Editar Información</button>
+                    <div id="edit-form-{{ dato.id }}" class="edit-form" style="display: none;">
+                        <h2>Editar Información</h2>
+                        <form method="POST" action="{{ url_for('informacion_usuario', id_user=usuario.id_user) }}" onsubmit="updateData(event, '{{ dato.id }}')">
+                            <input type="hidden" name="dato_id" value="{{ dato.id }}">
+    
+                            {% if dato.comentarios %}
+                            <div class="mb-3">
+                                <label for="comentarios" class="form-label">Comentarios:</label>
+                                <textarea class="form-control" id="comentarios" name="comentarios">{{ dato.comentarios }}</textarea>
+                            </div>
+                            {% endif %}
+    
+                            {% if dato.direccion %}
+                            <div class="mb-3">
+                                <label for="direccion" class="form-label">Dirección:</label>
+                                <input type="text" class="form-control" id="direccion" name="direccion" value="{{ dato.direccion }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="nombrePropietarioDireccion" class="form-label">¿De quién es la dirección?</label>
+                                <input type="text" class="form-control" id="nombrePropietarioDireccion" name="nombrePropietarioDireccion" value="{{ dato.nombrePropietarioDireccion }}">
+                            </div>
+                            {% endif %}
+    
+                            {% if dato.telefono %}
+                            <div class="mb-3">
+                                <label for="telefono" class="form-label">Teléfono:</label>
+                                <input type="text" class="form-control" id="telefono" name="telefono" value="{{ dato.telefono }}">
+                            </div>
+                            <div class="mb-3">
+                                <label for="nombrePropietarioTelefono" class="form-label">¿De quién es el celular?</label>
+                                <input type="text" class="form-control" id="nombrePropietarioTelefono" name="nombrePropietarioTelefono" value="{{ dato.nombrePropietarioTelefono }}">
+                            </div>
+                            {% endif %}
+    
+                            {% if dato.maps_url %}
+                            <div class="mb-3">
+                                <label for="maps_url" class="form-label">Ubicación en Google Maps:</label>
+                                <input type="text" class="form-control" id="maps_url" name="maps_url" value="{{ dato.maps_url }}">
+                            </div>
+                            {% endif %}
+    
+                            <button type="submit" class="btn btn-success">Guardar Cambios</button>
+                        </form>
+                        <div id="message-{{ dato.id }}" class="mt-2 text-success" style="display: none;"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </body>
+    </html>
+    

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados de Búsqueda de Llamadas</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Roboto', sans-serif; /* Agregar una fuente para un mejor diseño */
+        }
+    
+        .container {
+            margin-top: 50px;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            max-width: 90%; /* Ajustar el ancho máximo */
+            width: 800px; /* Establecer un ancho fijo */
+        }
+    
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #007bff;
+            font-size: 2rem; /* Usar unidades relativas para tamaño de fuente */
+        }
+    
+        .table {
+            margin-top: 20px;
+            width: 100%; /* Asegurar que la tabla ocupe todo el ancho del contenedor */
+            overflow-x: auto; /* Hacer la tabla desplazable en pantallas pequeñas */
+        }
+    
+        .table thead th {
+            background-color: #007bff;
+            color: white;
+        }
+    
+        .table tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+    
+        .btn-regresar {
+            display: block;
+            margin: 20px auto;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            padding: 10px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+    
+        .btn-regresar:hover {
+            background-color: #218838;
+        }
+    
+        /* Media Queries para pantallas pequeñas */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.5rem; /* Tamaño de fuente más pequeño en móviles */
+            }
+    
+            .container {
+                padding: 20px; /* Reducir padding en móviles */
+            }
+        }
+    </style>
+    
+</head>
+<body>
+    <div class="container">
+        <h1>Resultados de Búsqueda de Llamadas</h1>
+
+        {% if mensaje %}
+        <div class="alert alert-warning" role="alert">
+            {{ mensaje }}
+        </div>
+        {% endif %}
+
+        <table class="table table-bordered table-striped" id="llamadas-table">
+            <thead>
+                <tr>
+                    <th>ID de Usuario</th>
+                    <th>Día</th>
+                    <th>Hora</th>
+                    <th>Contesto</th>
+                    <th>Comentario</th>
+                    <th>Compromiso</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for llamada in llamadas %}
+                <tr>
+                    <td>{{ llamada.usuario_id }}</td>
+                    <td>{{ llamada.dia }}</td>
+                    <td>{{ llamada.hora }}</td>
+                    <td>{{ llamada.contesto }}</td>
+                    <td>{{ llamada.comentario }}</td>
+                    <td>{{ llamada.compromiso }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center">No se encontraron llamadas para el ID ingresado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <a href="/registrar_llamadas" class="btn-regresar">Regresar</a>
+    </div>
+</body>
+</html>

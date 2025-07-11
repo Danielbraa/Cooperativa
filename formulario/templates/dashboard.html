@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acciones</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #9face6);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            max-width: 800px; /* Aumentar el ancho máximo */
+            width: 90%; /* Mantener un ancho adaptable */
+        }
+
+        h2, h3 {
+            color: #333;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border: none;
+            transition: background-color 0.3s;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        /* Ajustes para pantallas pequeñas (móviles) */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px; /* Espaciado reducido en móviles */
+                height: auto; /* Permitir altura automática */
+            }
+
+            .container {
+                padding: 1.5rem; /* Reducción del padding */
+            }
+
+            h2, h3 {
+                font-size: 1.5rem; /* Tamaño de fuente más pequeño */
+            }
+
+            .btn-primary, .btn-danger {
+                width: 100%; /* Botones ocupan todo el ancho */
+                padding: 10px; /* Padding adicional para botones */
+            }
+        }
+
+        /* Ajustes para pantallas medianas (tablets) */
+        @media (max-width: 992px) {
+            .container {
+                padding: 1.5rem; /* Reducción del padding */
+            }
+
+            h2, h3 {
+                font-size: 1.7rem; /* Tamaño de fuente ligeramente reducido */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 class="mt-5">Bienvenido, {{ nickname }}</h2>
+
+        {% if is_admin %}
+        <div class="alert alert-info" role="alert">
+            Eres un ADMIN.
+        </div>
+        <div class="mt-3 text-center">
+            <a href="/registrar_usuario" class="btn btn-secondary">CREAR CUENTA</a>
+            
+        </div>
+        {% endif %}
+
+        <div class="mt-5">
+            <h3>Acciones</h3>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Agregar Socio</h5>
+                            <a href="/crear_usuario" class="btn btn-primary">Ir</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Buscar Socio</h5>
+                            <a href="/buscar_usuario" class="btn btn-primary">Ir</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Buscar números</h5>
+                            <a href="/buscar_numero" class="btn btn-primary">Ir</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5 class="card-title">Llamadas diarias</h5>
+                            <a href="/ver_llamadas" class="btn btn-primary">Ir</a>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('logout') }}" class="btn btn-danger">Cerrar Sesión</a>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+
+
+</html>

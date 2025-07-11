@@ -1,0 +1,18 @@
+# Ignora entornos virtuales
+venv/
+.venv/
+myenv/
+
+# Archivos de Python compilados
+__pycache__/
+*.pyc
+
+# Archivos de log
+*.log
+
+# Archivos personales o temporales
+*.mongodb.js
+
+# Otros comunes
+.env
+.DS_Store

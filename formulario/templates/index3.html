@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agregar Información</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+    
+        h1 {
+            color: #444;
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+    
+        .container {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap; /* Permite que los elementos se envuelvan */
+        }
+    
+        form {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 48%; /* Ajusta el ancho del formulario */
+            margin-bottom: 20px; /* Añadir margen inferior para separación */
+        }
+    
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+    
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+    
+        input[type="file"] {
+            margin-bottom: 15px;
+        }
+    
+        input[type="submit"] {
+            background-color: #3498db;
+            color: white;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+    
+        input[type="submit"]:hover {
+            background-color: #2980b9;
+        }
+    
+        .mensaje {
+            text-align: center;
+            color: #e74c3c;
+            margin-top: 15px;
+        }
+    
+        .oculto {
+            display: none;
+        }
+    
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+    
+        .preview-container img {
+            width: 100px;
+            height: auto;
+            margin-right: 10px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 2px solid #3498db;
+        }
+    
+        #id_user {
+            font-weight: bold;
+            color: #444;
+        }
+    
+        a {
+            color: #2980b9;
+            text-decoration: none;
+        }
+    
+        a:hover {
+            text-decoration: underline;
+        }
+    
+        /* Estilos para la tabla del historial */
+        .log-container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 60%; /* Ajusta el ancho de la tabla */
+            margin-left: 20px; /* Espacio entre formulario y tabla */
+            margin-bottom: 20px; /* Añadir margen inferior para separación */
+        }
+    
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+    
+        th, td {
+            border: 1px solid #ccc;
+            padding: 12px;
+            text-align: left;
+        }
+    
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+    
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    
+        /* Media Queries para Responsividad */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column; /* Cambiar a columna en pantallas pequeñas */
+                align-items: center; /* Centrar elementos en el contenedor */
+            }
+    
+            form,
+            .log-container {
+                width: 100%; /* Ambos ocupan el 100% del ancho en móviles */
+                margin-left: 0; /* Quitar margen izquierdo en móviles */
+            }
+    
+            .log-container {
+                margin-top: 20px; /* Añadir espacio superior para separación */
+            }
+        }
+    </style>
+    <script>
+        function validarFormulario() {
+            const comentarios = document.querySelector('[name="comentarios"]').value.trim();
+            const direccion = document.querySelector('[name="direccion"]').value.trim();
+            const telefono = document.querySelector('[name="telefono"]').value.trim();
+    
+            if (!comentarios && !direccion && !telefono) {
+                alert('Por favor, ingrese al menos un dato (Comentarios, Dirección o Número de Celular).');
+                return false; // Evitar el envío del formulario
+            }
+            return true; // Permitir el envío del formulario
+        }
+    
+        function mostrarCajaDireccion() {
+            const direccionSelect = document.getElementById('direccionTipo');
+            const otraDireccion = document.getElementById('otraDireccion');
+            const otraDireccionInput = document.querySelector('[name="otraDireccion"]');
+            const propietarioInput = document.getElementById('nombrePropietarioDireccion');
+    
+            if (direccionSelect.value === 'Otro') {
+                otraDireccion.style.display = 'block';
+                otraDireccionInput.setAttribute('required', 'required');
+                propietarioInput.style.display = 'block'; // Mostrar campo de propietario
+            } else {
+                otraDireccion.style.display = 'none';
+                otraDireccionInput.removeAttribute('required');
+                propietarioInput.style.display = 'none'; // Ocultar campo de propietario
+            }
+        }
+    
+        function mostrarCajaTelefono() {
+            const telefonoSelect = document.getElementById('telefonoTipo');
+            const otroTelefono = document.getElementById('otroTelefono');
+            const otroTelefonoInput = document.querySelector('[name="otroTelefono"]');
+            const propietarioInput = document.getElementById('nombrePropietarioTelefono');
+    
+            if (telefonoSelect.value === 'Otro') {
+                otroTelefono.style.display = 'block';
+                otroTelefonoInput.setAttribute('required', 'required');
+                propietarioInput.style.display = 'block'; // Mostrar campo de propietario
+            } else {
+                otroTelefono.style.display = 'none';
+                otroTelefonoInput.removeAttribute('required');
+                propietarioInput.style.display = 'none'; // Ocultar campo de propietario
+            }
+        }
+    
+        function mostrarVistaPrevia(event) {
+            const previewContainer = document.getElementById('vistaPrevia');
+            previewContainer.innerHTML = '';  // Limpiar vistas previas anteriores
+    
+            for (const file of event.target.files) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    previewContainer.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+    
+    
+</head>
+<body>
+    <h1>Agregar Información</h1>
+    <div class="container">
+        <form action="{{ url_for('agregar_informacion', id_user=id_user) }}" method="POST" enctype="multipart/form-data" onsubmit="return validarFormulario();">
+
+            <label>ID de Usuario: {{ id_user }}</label>
+
+            <label for="comentarios">Comentarios:</label>
+            <textarea name="comentarios" rows="4"></textarea>
+            
+            <label for="direccionTipo">Tipo de Dirección:</label>
+            <select name="direccionTipo" id="direccionTipo" onchange="mostrarCajaDireccion()">
+                <option value="" disabled selected>Seleccionar tipo</option>
+                <option value="Casa">Casa</option>
+                <option value="Trabajo">Trabajo</option>
+                <option value="Otro">Otro</option>
+            </select>
+
+            <label for="direccion">Dirección:</label>
+            <input type="text" name="direccion"> <!-- Se eliminó required -->
+            
+            <div id="otraDireccion" class="oculto">
+                <label for="otraDireccion">¿De quién es la dirección?</label>
+                <input type="text" name="nombrePropietarioDireccion" id="nombrePropietarioDireccion">
+            </div>
+
+            <label for="telefonoTipo">Tipo de Celular:</label>
+            <select name="telefonoTipo" id="telefonoTipo" onchange="mostrarCajaTelefono()">
+                <option value="" disabled selected>Seleccionar tipo</option>
+                <option value="Casa">Casa</option>
+                <option value="Trabajo">Trabajo</option>
+                <option value="Otro">Otro</option>
+            </select>
+
+            <label for="telefono">Número de Celular:</label>
+            <input type="text" name="telefono"> <!-- Se eliminó required -->
+
+            <div id="otroTelefono" class="oculto">
+                <label for="otroTelefono">¿De quién es el celular?</label>
+                <input type="text" name="nombrePropietarioTelefono" id="nombrePropietarioTelefono">
+            </div>
+
+            <label for="url_maps">URL de Google Maps:</label>
+            <input type="text" name="maps_url">
+
+            
+
+            <input type="submit" value="Agregar Información">
+        </form>
+
+        {% if mensaje %}
+            <div class="alert">{{ mensaje }}</div>
+        {% endif %}
+
+        <!-- Historial de Información Agregada -->
+        <div class="log-container">
+            <h2>Historial de Datos Ingresados</h2>
+            {% if historial %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Comentarios</th>
+                            <th>Dirección</th>
+                            <th>Tipo de Dirección</th>
+                            <th>Número de Celular</th>
+                            <th>Tipo de Celular</th>
+                            <th>Fecha de Agregado</th>
+                            <th>Agregado Por</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in historial %}
+                            <tr>
+                                <td>{{ item.comentarios if item.comentarios else '' }}</td>
+                                <td>{{ item.direccion if item.direccion else '' }}</td>
+                                <td>{{ item.direccionTipo if item.direccionTipo else '' }}</td>
+                                <td>{{ item.telefono if item.telefono else '' }}</td>
+                                <td>{{ item.telefonoTipo if item.telefonoTipo else '' }}</td>
+                                <td>{{ item.fecha_agregado }}</td>
+                                <td>{{ item.agregado_por }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>No hay historial de datos ingresados.</p>
+            {% endif %}
+        </div>
+
+        <tr>
+            <td colspan="2" style="text-align: center; padding-top: 10px;">
+                <a href="{{ url_for('informacion_usuario', id_user=usuario['id_user']) }}" style="color: #5cb85c; text-decoration: none;">Atrás</a>
+            </td>
+        </tr>
+    </div>
+
+    <script>
+        function mostrarVistaPrevia(event) {
+            const container = document.getElementById('vistaPrevia');
+            container.innerHTML = ''; // Limpiar vista previa
+            const files = event.target.files;
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.width = '100px'; // Ajustar tamaño según sea necesario
+                    img.style.margin = '5px';
+                    container.appendChild(img);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function mostrarMensajeDocumento() {
+            const mensajeDiv = document.getElementById('mensajeDocumento');
+            mensajeDiv.innerHTML = 'Documento cargado correctamente.';
+        }
+    </script>
+</body>
+
+
+</html>

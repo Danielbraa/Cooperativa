@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados de Llamadas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f8f9fa; /* Color de fondo suave */
+        }
+    
+        #resultados {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 5px; /* Bordes redondeados para el contenedor de resultados */
+            background-color: white; /* Fondo blanco para el contenedor */
+        }
+    
+        .llamada {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f0f8ff; /* Color de fondo suave para las llamadas */
+        }
+    
+        /* Media Queries para pantallas pequeñas */
+        @media (max-width: 768px) {
+            body {
+                margin: 10px; /* Reducir el margen en dispositivos más pequeños */
+            }
+    
+            #resultados {
+                padding: 5px; /* Reducir el padding en dispositivos más pequeños */
+            }
+    
+            .llamada {
+                padding: 8px; /* Reducir el padding para las llamadas en dispositivos más pequeños */
+            }
+        }
+    </style>
+    
+</head>
+<body>
+    <h1>Resultados de Llamadas para el ID de Usuario: {{ usuario_id }}</h1>
+    
+    <div id="resultados">
+        {% if llamadas %}
+            {% for llamada in llamadas %}
+                <div class="llamada">
+                    <p><strong>ID de Usuario:</strong> {{ llamada.usuario_id }}</p>
+                    <p><strong>Fecha:</strong> {{ llamada.fecha }}</p>
+                    <p><strong>Hora:</strong> {{ llamada.hora }}</p>
+                    <p><strong>¿Contestó?:</strong> {{ llamada.contesto }}</p>
+                    <p><strong>Comentario:</strong> {{ llamada.comentario }}</p>
+                    <p><strong>Compromiso:</strong> {{ llamada.compromiso }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No se encontraron llamadas para este ID de usuario.</p>
+        {% endif %}
+    </div>
+</body>
+</html>

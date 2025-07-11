@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Modificar Usuario</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+
+        .container {
+            display: flex;
+            justify-content: space-between;
+            max-width: 1000px;
+            margin: 20px auto;
+            flex-wrap: wrap;
+        }
+
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 58%;
+            margin-bottom: 20px;
+        }
+
+        .log-container {
+            width: 38%;
+            background-color: #f9f9f9;
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-left: 20px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin: 10px 0 5px;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        input[type="tel"],
+        select,
+        textarea {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="submit"] {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #218838;
+        }
+
+        p {
+            text-align: center;
+            font-size: 1.2em;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            text-align: center;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+
+        th {
+            background-color: #f4f4f4;
+            text-align: left;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            form, .log-container {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .log-container {
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Modificar Usuario</h1>
+
+    {% if mensaje %}
+        <p style="color: green;">{{ mensaje }}</p>
+    {% endif %}
+
+    <div class="container">
+        <!-- Formulario de modificación -->
+        <form action="{{ url_for('modificar_usuario', id_user=usuario.id_user) }}" method="post" enctype="multipart/form-data">
+            <label for="id_user">ID de usuario:</label>
+            <input type="text" id="id_user" name="id_user" value="{{ usuario.id_user }}" pattern="[1-9][0-9]*" title="Ingrese un número entero positivo." required />
+
+            <label for="nombre">Nombre:</label>
+            <input type="text" name="nombre" value="{{ usuario.nombre }}" pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ ]+" required>
+
+            <label for="apellido">Apellido:</label>
+            <input type="text" name="apellido" value="{{ usuario.apellido }}" pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ ]+" required>
+
+            <label for="tipo_documento">Tipo de documento:</label>
+            <select name="tipo_documento" onchange="toggleDNIFields()">
+                <option value="dni" {% if usuario.tipo_documento == 'dni' %}selected{% endif %}>DNI</option>
+                <option value="carnet_extranjeria" {% if usuario.tipo_documento == 'carnet_extranjeria' %}selected{% endif %}>Carnet de Extranjería</option>
+            </select>
+
+            <label for="dni">DNI:</label>
+            <input type="text" name="dni" value="{{ usuario.dni }}" maxlength="8" pattern="[0-9]{8}" title="El DNI debe tener 8 dígitos." required>
+
+            <label for="carnet_extranjeria">Carnet de Extranjería:</label>
+            <input type="text" name="carnet_extranjeria" value="{{ usuario.carnet_extranjeria }}" maxlength="11" pattern="[0-9]{11}" title="El carnet de extranjería debe tener 11 dígitos.">
+
+            <label for="tipo_direccion">Tipo de dirección:</label>
+            <select name="tipo_direccion" onchange="togglePropietarioDireccion()">
+                <option value="casa" {% if usuario.tipo_direccion == 'casa' %}selected{% endif %}>Casa</option>
+                <option value="oficina" {% if usuario.tipo_direccion == 'oficina' %}selected{% endif %}>Oficina</option>
+                <option value="otro" {% if usuario.tipo_direccion == 'otro' %}selected{% endif %}>Otro</option>
+            </select>
+
+            <label for="direccion">Dirección:</label>
+            <input type="text" name="direccion" value="{{ usuario.direccion }}" required>
+
+            <!-- Campo de texto para "¿De quién es esta dirección?" visible por defecto -->
+            <div id="propietarioDireccionContainer">
+                <label for="other_address_owner">¿De quién es esta dirección?</label>
+                <input type="text" name="other_address" value="{{ usuario.other_address_owner }}" id="other_address" onchange="markAsChanged('other_address')">
+            </div>
+
+            <label for="maps_url">URL de Google Maps:</label>
+            <input type="url" id="maps_url" name="maps_url" size="30" placeholder="https://maps.google.com/" pattern="https?://.+" title="Introduce una URL válida que comience con http:// o https://" value="{{ usuario.maps_url }}">
+
+            <label for="tipo_telefono">Tipo de Teléfono:</label>
+            <select name="tipo_telefono">
+                <option value="propio" {% if usuario.telefonos[0].tipo == 'propio' %}selected{% endif %}>Propio</option>
+                <option value="trabajo" {% if usuario.telefonos[0].tipo == 'trabajo' %}selected{% endif %}>Trabajo</option>
+            </select>
+            <label for="telefono">Teléfono:</label>
+            <input type="tel" name="telefono" value="{{ usuario.telefonos[0].telefono if usuario.telefonos else '' }}" pattern="[0-9]{9,10}" title="El número de teléfono debe tener entre 9 y 10 dígitos." required>
+
+            <label for="celular">Celular:</label>
+            <select id="tipo_celular" name="tipo_celular" required onchange="toggleOtherPhoneField()">
+                <option value="Propia" {% if usuario.tipo_celular == 'Propia' %}selected{% endif %}>Propia</option>
+                <option value="Cel de trabajo" {% if usuario.tipo_celular == 'Cel de trabajo' %}selected{% endif %}>Cel de trabajo</option>
+                <option value="Otros" {% if usuario.tipo_celular == 'Otros' %}selected{% endif %}>Otros</option>
+            </select>
+            <input type="tel" name="celular" value="{{ usuario.celular }}" pattern="[0-9]{9,10}" title="El número de celular debe tener entre 9 y 10 dígitos." required>
+
+            <!-- Campo de texto para "¿De quién es el celular?" visible por defecto -->
+            <div id="otherPhoneOwnerContainer">
+                <label for="other_phone_owner">¿De quién es el celular?</label>
+                <input type="text" name="other_phone" value="{{ usuario.other_phone_owner }}" id="other_phone" onchange="markAsChanged('other_phone')">
+            </div>
+
+            <label for="fotos">Cargar fotos:</label>
+            <input type="file" id="fotos" name="fotos[]" accept="image/*" multiple>
+
+            <label for="documento">Cargar documento:</label>
+            <input type="file" id="documento" name="documento" accept=".pdf,.doc,.docx">
+
+            <label for="comentarios">Comentarios:</label>
+            <textarea name="comentarios">{{ usuario.comentarios }}</textarea>
+
+            <input type="submit" value="Guardar Cambios">
+        </form>
+
+        <div class="log-container">
+            <h3>Historial de Modificaciones</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Analista</th>
+                        <th>Fecha y Hora de Modificación</th>
+                        <th>Detalles de los Cambios</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cambio in usuario.datos_modificados %}
+                    <tr>
+                        <td>{{ cambio.analista }}</td>
+                        <td>{{ cambio.fecha_modificacion }}</td>
+                        <td>
+                            {% for detalle in cambio.detalles_cambios %}
+                                <div>
+                                    <span style="text-decoration: line-through;">{{ detalle.anterior }}</span> → {{ detalle.nuevo }}
+                                </div>
+                            {% endfor %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="text-align: center; padding-top: 10px;">
+        <a href="{{ url_for('informacion_usuario', id_user=usuario['id_user']) }}" style="color: #5cb85c; text-decoration: none;">Atrás</a>
+    </div>
+
+    <script>
+        function toggleDNIFields() {
+            const tipoDocumento = document.querySelector('select[name="tipo_documento"]').value;
+            const dniField = document.querySelector('input[name="dni"]');
+            const carnetField = document.querySelector('input[name="carnet_extranjeria"]');
+
+            if (tipoDocumento === 'dni') {
+                dniField.required = true;
+                carnetField.required = false;
+                carnetField.value = '';
+            } else {
+                dniField.required = false;
+                carnetField.required = true;
+                dniField.value = '';
+            }
+        }
+
+        function togglePropietarioDireccion() {
+            const tipoDireccion = document.querySelector('select[name="tipo_direccion"]').value;
+            const propietarioDireccionContainer = document.getElementById('propietarioDireccionContainer');
+
+            if (propietarioDireccionContainer) {
+                if (tipoDireccion === 'otro') {
+                    propietarioDireccionContainer.style.display = 'block';
+                } else {
+                    propietarioDireccionContainer.style.display = 'none';
+                }
+            }
+        }
+
+        function toggleOtherPhoneField() {
+            const tipoCelular = document.querySelector('select[name="tipo_celular"]').value;
+            const otherPhoneOwnerContainer = document.getElementById('otherPhoneOwnerContainer');
+
+            if (otherPhoneOwnerContainer) {
+                if (tipoCelular === 'Otros') {
+                    otherPhoneOwnerContainer.style.display = 'block';
+                } else {
+                    otherPhoneOwnerContainer.style.display = 'none';
+                }
+            }
+        }
+
+        function markAsChanged(fieldName) {
+            const field = document.getElementById(fieldName);
+            field.dataset.changed = true; // Añade un atributo data para marcar el cambio
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleDNIFields();
+            togglePropietarioDireccion();
+            toggleOtherPhoneField();
+        });
+    </script>
+</body>
+
+</html>

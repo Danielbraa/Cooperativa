@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cooperativa</title>
+  <style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 20px;
+    }
+
+    h2 {
+        color: #333;
+        text-align: center;
+    }
+
+    form {
+        background: #fff;
+        padding: 20px;
+        border-radius: 5px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    td {
+        padding: 10px;
+        vertical-align: top;
+    }
+
+    label {
+        font-weight: bold;
+        color: #555;
+        display: inline-block;
+        width: 150px; /* Ajusta este valor según el diseño que desees */
+        text-align: right;
+        padding-right: 10px; /* Espacio entre la etiqueta y el campo de entrada */
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    input[type="file"],
+    select,
+    textarea,
+    input[type="url"] {
+        width: calc(100% - 160px); /* Espacio para la etiqueta + margen */
+        padding: 10px;
+        margin: 5px 0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 16px;
+        display: inline-block; /* Para que se alineen correctamente al lado de las etiquetas */
+    }
+
+    input[type="text"]:focus,
+    input[type="tel"]:focus,
+    select:focus,
+    textarea:focus,
+    input[type="url"]:focus {
+        border-color: #66afe9;
+        outline: none;
+    }
+
+    button {
+        background-color: #5cb85c;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    button:hover {
+        background-color: #4cae4c;
+    }
+
+    #imagePreviewContainer {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    #imagePreviewContainer div {
+        display: inline-block;
+        margin: 5px;
+        position: relative;
+    }
+
+    #imagePreviewContainer img {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+
+    #imagePreviewContainer button {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background: rgba(255, 0, 0, 0.7);
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-size: 12px;
+    }
+
+    table td {
+        vertical-align: middle;
+    }
+
+    /* Estilos para URL */
+    input[type="url"] {
+        background-color: #f9f9f9;
+        transition: border-color 0.3s ease;
+    }
+
+    input[type="url"]:focus {
+        background-color: #fff;
+        box-shadow: 0 0 5px rgba(102, 175, 233, 0.6);
+    }
+
+    /* Media para Responsividad */
+    @media (max-width: 768px) {
+        body {
+            padding: 10px; /* Espaciado reducido en móviles */
+        }
+
+        form {
+            padding: 15px; /* Reducir el padding del formulario en móviles */
+        }
+
+        label {
+            width: auto; /* Permitir que las etiquetas ocupen el espacio disponible */
+            text-align: left; /* Alinear texto a la izquierda */
+            padding-right: 0; /* Sin espacio entre etiqueta y campo de entrada */
+            margin-bottom: 10px; /* Espacio inferior para separar etiquetas */
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        select,
+        textarea,
+        input[type="url"] {
+            width: 100%; /* Campo ocupa todo el ancho disponible */
+            font-size: 14px; /* Tamaño de fuente más pequeño en móviles */
+        }
+
+        button {
+            font-size: 14px; /* Tamaño de fuente más pequeño en móviles */
+        }
+
+        table {
+            display: block; /* Convertir la tabla en bloque */
+            overflow-x: auto; /* Habilitar desplazamiento horizontal */
+        }
+    }
+
+    /* Ajustes para pantallas medianas (tablets) */
+    @media (max-width: 992px) {
+        form {
+            padding: 15px; /* Reducir el padding del formulario en tablets */
+        }
+
+        label {
+            width: auto; /* Permitir que las etiquetas ocupen el espacio disponible */
+            text-align: left; /* Alinear texto a la izquierda */
+        }
+    }
+</style>
+
+  <script>
+    function toggleOtherAddressField() {
+      var addressType = document.getElementById("tipo_direccion").value;
+      var otherAddressOwnerField = document.getElementById("otherAddressOwnerField");
+      var direccionField = document.getElementById("direccion");
+  
+      if (addressType === "otro") {
+        otherAddressOwnerField.style.display = "block";
+        direccionField.placeholder = "Dirección (especificar)";
+      } else {
+        otherAddressOwnerField.style.display = "none";
+        direccionField.placeholder = "Dirección";
+      }
+    }
+  
+    function toggleDNIFields() {
+      var documentoType = document.getElementById("tipo_documento").value;
+      var dniField = document.getElementById("dniField");
+      var carnetField = document.getElementById("carnetField");
+  
+      dniField.style.display = documentoType === "dni" ? "table-row" : "none";
+      carnetField.style.display = documentoType === "carnet_extranjeria" ? "table-row" : "none";
+    }
+  
+    function previewImages() {
+      var fileInput = document.getElementById("fotos");
+      var previewContainer = document.getElementById("imagePreviewContainer");
+      previewContainer.innerHTML = "";
+  
+      Array.from(fileInput.files).forEach((file) => {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var imgContainer = document.createElement("div");
+  
+          var img = document.createElement("img");
+          img.src = e.target.result;
+  
+          var deleteButton = document.createElement("button");
+          deleteButton.textContent = "Eliminar";
+          deleteButton.onclick = function () {
+            removeImage(file);
+          };
+  
+          imgContainer.appendChild(img);
+          imgContainer.appendChild(deleteButton);
+          previewContainer.appendChild(imgContainer);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  
+    function removeImage(fileToRemove) {
+      var fileInput = document.getElementById("fotos");
+      var files = Array.from(fileInput.files);
+      var updatedFiles = files.filter((file) => file !== fileToRemove);
+  
+      var dataTransfer = new DataTransfer();
+      updatedFiles.forEach((file) => dataTransfer.items.add(file));
+      fileInput.files = dataTransfer.files;
+      previewImages();
+    }
+  
+    function updateDocumentPreview() {
+      var fileInput = document.getElementById("documento");
+      var documentInfo = document.getElementById("documentInfo");
+  
+      var file = fileInput.files[0];
+      if (file) {
+        var fileType = file.type;
+        var fileName = file.name;
+        documentInfo.textContent = fileType === "application/pdf" ? 
+          `Archivo seleccionado: ${fileName} (PDF)` : 
+          fileType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ? 
+          `Archivo seleccionado: ${fileName} (Word)` : 
+          `Archivo seleccionado: ${fileName} (No es PDF ni Word)`;
+      } else {
+        documentInfo.textContent = "No se ha seleccionado ningún archivo.";
+      }
+    }
+  
+    function toggleOtherPhoneField() {
+      var phoneType = document.getElementById("tipo_celular").value;
+      var otherPhoneOwnerField = document.getElementById("otherPhoneOwnerField");
+      otherPhoneOwnerField.style.display = phoneType === "Otros" ? "block" : "none";
+    }
+  
+    function fillCurrentTime() {
+      const timeField = document.getElementById("hora_registro");
+      const currentTime = new Date().toLocaleTimeString();
+      timeField.textContent = currentTime;
+    }
+  
+    window.onload = fillCurrentTime;
+  
+    // Función para manejar el envío del formulario
+   async function handleFormSubmit(event) {
+   event.preventDefault(); // Prevenir la recarga de la página
+
+   const form = event.target;
+   const formData = new FormData(form);
+
+   try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: formData
+    });
+
+    const result = await response.json();
+    const messageContainer = document.getElementById("messageContainer");
+
+    if (response.ok) {
+      messageContainer.innerHTML = `<div style="color: green;">${result.message}</div>`;
+      form.reset(); // Limpiar el formulario después de un registro exitoso
+    } else {
+      // Verifica el conteo de intentos antes de mostrar el mensaje de advertencia
+      if (result.attempts >= 2) {
+        messageContainer.innerHTML = `<div style="color: red;">${result.message}</div>`;
+      } else {
+        messageContainer.innerHTML = `<div style="color: orange;">${result.message}</div>`;
+      }
+    }
+   } catch (error) {
+    console.error('Error:', error);
+   }
+  }
+
+  </script>
+  <script>
+    window.onload = function() {
+      const successMessage = "{{ success_message }}";
+      if (successMessage) {
+        const messageDiv = document.getElementById("successMessage");
+        messageDiv.textContent = successMessage;
+        messageDiv.style.display = "block";
+      }
+    };
+  </script>
+  
+</head>
+<body>
+  <h2>Cooperativa</h2>
+  <form method="POST" action="{{ url_for('crear_usuario') }}" enctype="multipart/form-data">
+
+    <table>
+      <tr>
+        <td><label for="id_user">ID de usuario:</label></td>
+        <td>
+          <input type="text" id="id_user" name="id_user" size="30" required pattern="[1-9][0-9]*" title="Ingrese un número entero positivo." />
+        </td>
+      </tr>   
+      <tr>
+        <td><label for="nombre">Nombre:</label></td>
+        <td><input type="text" id="nombre" name="nombre" size="30" required pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ ]+" /></td>
+      </tr>
+
+      <tr>
+        <td><label for="apellido">Apellido:</label></td>
+        <td><input type="text" id="apellido" name="apellido" size="30" required pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ ]+" /></td>
+      </tr>
+
+      <tr>
+        <td><label for="tipo_documento">Tipo de documento:</label></td>
+        <td>
+          <select id="tipo_documento" name="tipo_documento" required onchange="toggleDNIFields()">
+            <option value="dni">DNI</option>
+            <option value="carnet_extranjeria">Carnet de Extranjería</option>
+          </select>
+        </td>
+      </tr>
+
+      <tr id="dniField" style="display: table-row;">
+        <td><label for="dni">DNI:</label></td>
+        <td><input type="text" id="dni" name="dni" size="30" maxlength="8" pattern="[0-9]{8}" title="El DNI debe tener 8 dígitos." required /></td>
+      </tr>
+
+      <tr id="carnetField" style="display: none">
+        <td><label for="carnet_extranjeria">Carnet de Extranjería:</label></td>
+        <td><input type="text" id="carnet_extranjeria" name="carnet_extranjeria" size="30" maxlength="11" pattern="[0-9]{11}" /></td>
+      </tr>
+      <tr>
+        <td><label for="tipo_direccion">Tipo de dirección:</label></td>
+        <td>
+          <select id="tipo_direccion" name="tipo_direccion" required onchange="toggleOtherAddressField()">
+            <option value="casa">Casa</option>
+            <option value="oficina">Oficina</option>
+            <option value="otro">Otro</option>
+          </select>
+          <br />
+          <input type="text" id="otherAddressOwnerField" name="other_address_owner" placeholder="¿De quién es la dirección?" style="display: none" />
+        </td>
+      </tr>
+      
+      <tr>
+        <td><label for="direccion">Dirección:</label></td>
+        <td><input type="text" id="direccion" name="direccion" size="30" required /></td>
+      </tr>
+      
+      <tr>
+        <td><label for="maps_url">URL de Google Maps:</label></td>
+        <td>
+          <input type="url" id="maps_url" name="maps_url" size="30" placeholder="https://maps.google.com/" pattern="https?://.+" title="Introduce una URL válida que comience con http:// o https://" />
+        </td>
+      </tr>
+      
+
+      <tr>
+        <td><label for="telefono">Teléfono:</label></td>
+        <td>
+          <select id="tipo_telefono" name="tipo_telefono" required>
+            <option value="Casa">Casa</option>
+            <option value="Trabajo">Trabajo</option>
+          </select>
+          <br>
+          <input type="tel" id="telefono" name="telefono" size="30" required pattern="[0-9]{9,10}" title="El número de teléfono debe tener entre 9 y 10 dígitos." />
+        </td>
+      </tr>
+      
+      <tr>
+        <td><label for="celular">Celular:</label></td>
+        <td>
+          <select id="tipo_celular" name="tipo_celular" required onchange="toggleOtherPhoneField()">
+            <option value="Propia">Propia</option>
+            <option value="Cel de trabajo">Cel de trabajo</option>
+            <option value="Otros">Otros</option>
+          </select>
+          <br>
+          <input type="tel" id="celular" name="celular" size="30" pattern="[0-9]{9,10}" title="El número de celular debe tener entre 9 y 10 dígitos." />
+          <input type="text" id="otherPhoneOwnerField" name="other_phone_owner" placeholder="¿De quién es el celular?" style="display: none" />
+        </td>
+      </tr>
+      
+
+      <tr>
+        <td><label for="fotos">Cargar fotos:</label></td>
+        <td>
+          <input type="file" id="fotos" name="fotos[]" accept="image/*" multiple onchange="previewImages()" />
+        </td>
+      </tr>
+      
+      <tr>
+        <td><label for="hora_registro">Hora de Registro:</label></td>
+        <td><label id="hora_registro" name="hora_registro" size="30"></label></td>
+      </tr>
+
+      <tr>
+        <td colspan="2">
+          <div id="imagePreviewContainer"></div>
+        </td>
+      </tr>
+
+      <tr>
+        <td><label for="documento">Cargar documento:</label></td>
+        <td>
+          <input type="file" id="documento" name="documento" accept=".pdf,.doc,.docx" onchange="updateDocumentPreview()" />
+          <div id="documentInfo">No se ha seleccionado ningún archivo.</div>
+        </td>
+      </tr>
+
+      <tr>
+        <td><label for="comentarios">Comentarios:</label></td>
+        <td><textarea id="comentarios" name="comentarios" rows="4" cols="30"></textarea></td>
+      </tr>
+      <tr>
+        <td colspan="2">
+        
+          <button type="submit">Registrar Socio</button>
+        </td>
+
+      </tr>
+      <tr>
+        <td colspan="2" id="messageContainer" style="color: green;"></td> <!-- Contenedor para mostrar mensajes -->
+      </tr>
+      <a href="{{ url_for('dashboard', nickname=session.get('nickname')) }}" style="color: #5cb85c; text-decoration: none;">Atrás</a>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <ul class="flashes">
+      {% for category, message in messages %}
+        <li class="{{ category }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+    
+    
+
+      </div>
+      
+      <script>
+        document.getElementById('registrationForm').addEventListener('submit', function(event) {
+          event.preventDefault(); // Prevenir la redirección de la página
+    
+          const formData = new FormData(this);
+    
+          // Usamos fetch para hacer una solicitud AJAX al servidor
+          fetch('/crear_usuario', { // Asegúrate de que este sea el endpoint correcto
+            method: 'POST',
+            body: formData
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.success) {
+              // Mostrar el mensaje "SOCIO CREADO" en el contenedor
+              document.getElementById('messageContainer').textContent = 'SOCIO CREADO';
+            } else {
+              // Mostrar error si hubo algún problema
+              document.getElementById('messageContainer').textContent = '';
+            }
+          })
+          .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('messageContainer').textContent = 'Error al registrar socio.';
+          });
+        });
+        // Mostrar alertas si hay mensajes
+        document.querySelectorAll('.alert').forEach(function(alert) {
+          alert.style.display = 'block';
+        });
+      </script>
+      
+    </table>
+  </form>
+</body>
+</html>
